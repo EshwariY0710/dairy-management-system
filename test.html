@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dairy Management System</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-image: url('images/background.jpg'); 
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    nav {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 15px;
+      text-align: center;
+    }
+
+    nav a {
+      color: white;
+      margin: 0 15px;
+      font-weight: bold;
+      text-decoration: none;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .page {
+      display: none;
+      padding: 30px;
+      max-width: 700px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      margin-top: 30px;
+      border-radius: 10px;
+      color: #333;
+    }
+
+    .active {
+      display: block;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="number"],
+    input[type="date"] {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      background-color: #4CAF50;
+      color: white;
+      padding: 12px 20px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #f2f2f2;
+    }
+
+    h2, h3 {
+      text-align: center;
+      color: #333;
+    }
+
+    .gallery img {
+      width: 100%;
+      max-width: 300px;
+      margin: 10px;
+      border-radius: 10px;
+      transition: 0.3s;
+    }
+
+    .gallery img:hover {
+      transform: scale(1.05);
+    }
+
+    .gallery {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    @media (max-width: 600px) {
+      nav a {
+        display: block;
+        margin: 10px 0;
+      }
+
+      .page {
+        margin: 20px;
+      }
+
+      .gallery {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <a onclick="showPage('signUpPage')">Sign Up</a>
+    <a onclick="showPage('loginPage')">Login</a>
+    <a id="homeNav" style="display:none;" onclick="showPage('homePage')">Home</a>
+    <a id="farmerNav" style="display:none;" onclick="showPage('farmerPage')">Farmer Details</a>
+    <a id="milkNav" style="display:none;" onclick="showPage('milkPage')">Milk Summary</a>
+    <a id="amountNav" style="display:none;" onclick="showPage('amountPage')">Amount Summary</a>
+    <a id="galleryNav" style="display:none;" onclick="showPage('galleryPage')">Gallery</a>
+  </nav>
+
+  <!-- Pages -->
+  <div id="signUpPage" class="page active">
+    <h2>Sign Up</h2>
+    <input id="signUpUsername" type="text" placeholder="Username">
+    <input id="signUpEmail" type="email" placeholder="Email">
+    <input id="signUpPassword" type="password" placeholder="Password (min 6 characters)">
+    <button onclick="signUpUser()">Sign Up</button>
+  </div>
+
+  <div id="loginPage" class="page">
+    <h2>Login</h2>
+    <input id="loginUsername" type="text" placeholder="Username">
+    <input id="loginPassword" type="password" placeholder="Password">
+    <button onclick="loginUser()">Login</button>
+  </div>
+
+  <div id="homePage" class="page">
+    <h2>Welcome to Dairy Management System</h2>
+    <p style="text-align:center;">
+      Welcome to dairy Yaradona kindi Camp "Haalu Uthpaadhakara Sahakara Sangha"...The system ensures the efficient management of milk production, procurement, processing, distribution, and quality control while minimizing waste and maximizing profitability. By incorporating technology into dairy management, farmers can enhance production efficiency, monitor livestock health, and improve decision-making processes.
+
+      Below is a description of a Dairy Management System that could incorporate a Bulk Milk Cooling Unit (BMCU) like the one mentioned in Yaradona Kindi Camp.
+    </p>
+  </div>
+
+  <div id="farmerPage" class="page">
+    <h2>Add Farmer Details</h2>
+    <input id="name" type="text" placeholder="Farmer Name">
+    <input id="contact" type="text" placeholder="10-digit Contact Number">
+    <input id="liters" type="number" placeholder="Liters of Milk">
+    <input id="date" type="date">
+    <button onclick="addFarmer()">Add</button>
+    <h3>Farmer Records</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Farmer Name</th>
+          <th>Contact</th>
+          <th>Liters</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody id="farmerTableBody"></tbody>
+    </table>
+    <button onclick="downloadExcel()">Download Excel</button>
+  </div>
+
+  <div id="milkPage" class="page">
+    <h2>Total Milk Collected</h2>
+    <p style="text-align:center;"><strong>Total Liters:</strong> <span id="totalMilk">0</span></p>
+  </div>
+
+  <div id="amountPage" class="page">
+    <h2>Total Amount to Pay</h2>
+    <p style="text-align:center;"><strong>Total Amount:</strong> ₹<span id="totalAmount">0</span></p>
+  </div>
+
+  <div id="galleryPage" class="page">
+    <h2>Gallery</h2>
+    <div class="gallery">
+      <img src="gallery/diary1.jpg" alt="Dairy 1">
+      <img src="gallery/diary2.jpg" alt="Dairy 2">
+      <img src="gallery/diary3.jpg" alt="Dairy 3">
+      <img src="gallery/diary4.jpg" alt="Dairy 4">
+      <img src="gallery/diary5.jpg" alt="Dairy 5">
+    </div>
+  </div>
+
+  <script>
+    let farmerData = [];
+    let totalMilk = 0;
+    let totalAmount = 0;
+    const pricePerLiter = 50;
+
+    let users = JSON.parse(localStorage.getItem('users')) || {};
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+    }
+
+    function signUpUser() {
+      const username = document.getElementById('signUpUsername').value.trim();
+      const email = document.getElementById('signUpEmail').value.trim();
+      const password = document.getElementById('signUpPassword').value;
+
+      const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+      if (!username || !email || password.length < 6) {
+        alert("All fields are required. Password must be at least 6 characters.");
+        return;
+      }
+
+      if (!emailPattern.test(email)) {
+        alert("Please enter a valid email address.");
+        return;
+      }
+
+      if (users[username]) {
+        alert("User already exists! Please login.");
+        return;
+      }
+
+      users[username] = { email, password };
+      localStorage.setItem('users', JSON.stringify(users));
+
+      alert("Sign-up successful! Please log in.");
+      showPage('loginPage');
+    }
+
+    function loginUser() {
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      const userData = users[username];
+      if (userData && userData.password === password) {
+        alert("Login successful!");
+        document.getElementById('homeNav').style.display = 'inline';
+        document.getElementById('farmerNav').style.display = 'inline';
+        document.getElementById('milkNav').style.display = 'inline';
+        document.getElementById('amountNav').style.display = 'inline';
+        document.getElementById('galleryNav').style.display = 'inline';
+        showPage('homePage');
+      } else {
+        alert("Invalid username or password!");
+      }
+    }
+
+    function addFarmer() {
+      const nameField = document.getElementById('name');
+      const contactField = document.getElementById('contact');
+      const litersField = document.getElementById('liters');
+      const dateField = document.getElementById('date');
+
+      const name = nameField.value.trim();
+      const contact = contactField.value.trim();
+      const liters = parseFloat(litersField.value);
+      const date = dateField.value;
+
+      if (!name || !contact || isNaN(liters) || !date) {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      if (!/^[A-Za-z\s]+$/.test(name)) {
+        alert("Farmer name must contain only letters and spaces!");
+        return;
+      }
+
+      if (!/^\d{10}$/.test(contact)) {
+        alert("Contact number must be exactly 10 digits!");
+        return;
+      }
+
+      const amount = liters * pricePerLiter;
+      farmerData.push({ Date: date, "Farmer Name": name, Contact: contact, Liters: liters, Amount: amount });
+
+      totalMilk += liters;
+      totalAmount += amount;
+
+      document.getElementById('totalMilk').textContent = totalMilk.toFixed(2);
+      document.getElementById('totalAmount').textContent = totalAmount.toFixed(2);
+
+      updateTable();
+
+      // Clear input fields after submission
+      nameField.value = "";
+      contactField.value = "";
+      litersField.value = "";
+      dateField.value = "";
+    }
+
+    function updateTable() {
+      const tableBody = document.getElementById('farmerTableBody');
+      tableBody.innerHTML = "";
+      farmerData.forEach(farmer => {
+        const row = `
+          <tr>
+            <td>${farmer.Date}</td>
+            <td>${farmer["Farmer Name"]}</td>
+            <td>${farmer.Contact}</td>
+            <td>${farmer.Liters}</td>
+            <td>${farmer.Amount}</td>
+          </tr>`;
+        tableBody.innerHTML += row;
+      });
+    }
+
+    function downloadExcel() {
+      if (farmerData.length === 0) {
+        alert("No data to export!");
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(farmerData);
+      XLSX.utils.book_append_sheet(wb, ws, "Farmer Data");
+      XLSX.writeFile(wb, "Dairy_Farmer_Details.xlsx");
+    }
+  </script>
+
+</body>
+</html>
